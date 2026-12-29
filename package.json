@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "check": "node tools/check.mjs"
+    "check": "node tools/check.mjs",
+    "tell-bing": "node tools/indexnow.mjs"
   }
 }

@@ -117,3 +117,6 @@ footer .cols{grid-template-columns:1fr 1fr!important;gap:36px 20px}footer .cols>
 /* still version: no scripts, or motion turned down */
 .still .film,html:not(.js) .film{height:auto}.still .stage,html:not(.js) .stage{position:relative}html:not(.js) .rail,.still .rail,html:not(.js) .arr{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.cost{width:100%;border-collapse:collapse;margin:0 0 18px}.cost th,.cost td{text-align:left;padding:14px 0;border-bottom:1px solid var(--line);font-weight:500;vertical-align:baseline}.cost td{text-align:right;font-weight:700;white-space:nowrap;padding-left:16px}
+.cost{min-width:0!important}@media(max-width:760px){.guide table{min-width:0}.guide table:has(th:nth-child(4),td:nth-child(4)){min-width:520px}.guide th,.guide td{padding-right:14px;hyphens:auto}}
