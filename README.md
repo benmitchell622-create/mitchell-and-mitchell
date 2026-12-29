@@ -15,6 +15,7 @@ Fill in `site.config.json`: `url`, `phone` and `email`. Then check every figure 
 - `src/quote.mjs`, `src/quote.js`: the price guide form
 - `src/style.css`, `src/site.js`: look and behaviour
 - `build.mjs`: page layouts, search data (JSON-LD), `sitemap.xml`, `robots.txt`, `llms.txt`
-- `tools/film/`: Blender scripts that make the scrolling film and every picture (`house.py`, `room.py`), and `pack.py`, which shrinks them for the web. They are computer-made illustrations, not photos of finished jobs.
+- `tools/film/`: Blender scripts that make the scrolling house film, and `pack.py`, which shrinks the frames for the web.
+- `tools/photos.py`, `tools/before.py`: crop the stock photos and make the two "before" pictures. The numbers in them are the photo numbers on pexels.com (Pexels licence). Replace these with photos of real jobs when there are some.
 
-Fonts: Libre Caslon Condensed and Hanken Grotesk, SIL Open Font License (`static/fonts/LICENSE.txt`).
+Font: Trowel Sans, a cut-down copy of Mona Sans made by `tools/font.py`, SIL Open Font License (`static/fonts/LICENSE.txt`).

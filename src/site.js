@@ -9,6 +9,19 @@ document.querySelectorAll('.gal').forEach(g=>{
   const[p,n]=g.parentElement.querySelectorAll('.arr button'),go=d=>g.scrollBy({left:d*(g.firstElementChild.offsetWidth+14),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   if(p){p.onclick=()=>go(-1);n.onclick=()=>go(1)}
 });
+// Rough walls wipe away to finished ones as they come into view
+{
+  const o=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting&&[...e.target.querySelectorAll('img')].every(i=>i.complete)){e.target.classList.add('done');o.unobserve(e.target)}}),{threshold:[.3,.45,.6,.8]});
+  document.querySelectorAll('.wipe').forEach(c=>{o.observe(c);c.querySelectorAll('img').forEach(i=>i.addEventListener('load',()=>{o.unobserve(c);o.observe(c)}))});
+}
+// Before and after: slides by itself the first time, then follows the visitor's finger
+document.querySelectorAll('.ba').forEach(b=>{
+  const r=b.querySelector('input'),set=v=>{b.style.setProperty('--x',v+'%');r.value=v};let mine=false;
+  r.addEventListener('input',()=>{mine=true;set(+r.value)});r.addEventListener('pointerdown',()=>mine=true);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;set(100);
+  const stop=innerWidth<761&&b.querySelector('[src*=house]')?72:42; // on phones the house's wall sits to the right
+  new IntersectionObserver((E,o)=>{if(!E[0].isIntersecting)return;o.disconnect();let t0;const go=t=>{if(mine)return;t0??=t;const p=Math.min(1,Math.max(0,(t-t0-500)/2200)),e=1-(1-p)**3;set(100-(100-stop)*e);if(p<1)requestAnimationFrame(go)};requestAnimationFrame(go)},{threshold:.55}).observe(b);
+});
 // The film: scroll position picks the frame
 {
   const film=document.querySelector('.film');
