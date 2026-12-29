@@ -35,6 +35,7 @@ function page(p,{title,desc,crumbs=[],body,ld=[],faq=[],noindex,inMap=true,img})
   if(crumbs.length)graph.push({'@type':'BreadcrumbList',itemListElement:[['Home',''],...crumbs].map(([name,h],i)=>({'@type':'ListItem',position:i+1,name,item:BASE+'/'+h}))});
   if(faq.length)graph.push({'@type':'FAQPage','@id':url+'#faq',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
   const full=title.length<=36?`${title} | ${N}`:title;
+  const main=body(u,root), hasQuote=main.includes('id="quote"');
   const html=`<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(full)}</title>${PREVIEW&&p===''?`<meta name="claude:search" content="Preview of a plastering and rendering company website. Scrolling plays a film of a brick house being rendered. Visitors compare finishes, get a price guide and read town and service pages.">`:''}
@@ -53,11 +54,12 @@ ${p===''?`<link rel="preload" as="image" href="${root}film/t/000.webp" media="(m
 <header class="top"><div class="in"><a class="brand" href="${u('')}">${N}</a>
 <nav id="nav" aria-label="Main"><a href="${u('services/')}">Services</a><a href="${u('areas/')}">Areas</a><a href="${u('guides/')}">Guides</a><a href="${u('about/')}">About</a></nav>
 <a class="btn" href="${cfg.phone?'tel:'+tel:u('contact/')}">${cfg.phone?'Call '+esc(cfg.phone):'Price guide'}</a><button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button></div></header>
-<main id="main">${crumbs.length&&!img?`<div style="padding:20px var(--g) 0"><div class="in">${crumbNav(crumbs,u)}</div></div>`:''}${body(u,root)}</main>
+<main id="main">${crumbs.length&&!img?`<div style="padding:20px var(--g) 0"><div class="in">${crumbNav(crumbs,u)}</div></div>`:''}${main}</main>
 <footer><div class="in">${LIVE?'':`<div class="draft">Draft, hidden from Google. Needs ${missing.map(m=>({url:'web address',phone:'phone number',email:'email',pricesApproved:'your OK on the prices'}[m])).join(', ')}.</div>`}<a class="big" href="${u('')}" >${N}</a><div class="cols"><div><p style="max-width:34ch">Plastering, rendering and lime work across East Sussex, from the Hastings and Bexhill area.</p>${contactLines()}<p><a href="${u('privacy/')}">Privacy</a></p><p style="max-width:34ch;color:#ffffffa6">Photos are stock pictures, not our own jobs. The before pictures are edited to show the change, and the house film is computer-made.</p></div>
 <nav aria-label="Services"><h2>Services</h2><ul>${services.map(s=>`<li><a href="${u(`services/${s.slug}/`)}">${s.name}</a></li>`).join('')}</ul></nav>
 <nav aria-label="Areas"><h2>Areas</h2><ul>${areas.map(a=>`<li><a href="${u(`areas/${a.slug}/`)}">${a.name}</a></li>`).join('')}</ul></nav>
 <nav aria-label="Guides"><h2>Guides</h2><ul>${guides.map(g=>`<li><a href="${u(`guides/${g.slug}/`)}">${g.name}</a></li>`).join('')}</ul></nav></div></div></footer>
+${hasQuote?`<div class="thumb"><a class="btn y" href="#quote">See your price</a>${cfg.phone?`<a class="btn" href="tel:${tel}">Call us</a>`:''}</div>`:''}
 <script src="${root}site.js" defer></script><script src="${root}quote.js" defer></script></body></html>`;
   const f=path.join(OUT,file?p:p+'index.html'); fs.mkdirSync(path.dirname(f),{recursive:true}); fs.writeFileSync(f,html.replace(/\n+/g,'\n'));
   if(inMap&&!noindex)pages.push({url,title:full,desc,p});
@@ -97,12 +99,12 @@ body:(u,root)=>`<section class="film" data-w="${root}film/w/" data-t="${root}fil
 <div class="beat" data-in=".57" data-out=".76"><h2>Then the finish.</h2><p class="lede">Silicone, monocouche, sand and cement or lime. Whichever suits your wall.</p></div>
 <div class="beat" data-in=".88" data-out="2"><h2>Then you go home to it.</h2><div class="acts"><a class="btn y" href="#quote">See what yours would cost</a></div></div>
 <ol class="rail" aria-hidden="true"><li>Brick</li><li>Base coat</li><li>Finish</li><li>Home</li></ol></div></section>
-<section class="band"><div class="in"><p class="say">We are plasterers from Hastings and Bexhill. We <a href="${u('services/plastering-and-skimming/')}">skim rooms</a>, <a href="${u('services/rendering/')}">render houses</a>, <a href="${u('services/ceilings-and-artex/')}">flatten old Artex</a> and work in <a href="${u('services/lime-plastering-and-heritage/')}">lime</a> on the old places that need it.</p></div></section>
+<section class="band amber"><div class="in"><p class="say">We are plasterers from Hastings and Bexhill. We <a href="${u('services/plastering-and-skimming/')}">skim rooms</a>, <a href="${u('services/rendering/')}">render houses</a>, <a href="${u('services/ceilings-and-artex/')}">flatten old Artex</a> and work in <a href="${u('services/lime-plastering-and-heritage/')}">lime</a> on the old places that need it.</p></div></section>
 ${compare('room','Drag to compare the room before and after plastering',root,`<h2>Rough walls. Smooth walls.</h2><p>If the old plaster is sound, we skim over the top. If it is loose, it comes off first. Either way it ends up ready for paint. <a href="${u('services/plastering-and-skimming/')}">Plastering and skimming</a></p>`)}
 <section class="band dark" style="padding-left:0;padding-right:0"><div class="gal-h"><h2>Pick a finish</h2><div class="arr"><button type="button" aria-label="Previous finishes">&larr;</button><button type="button" aria-label="More finishes">&rarr;</button></div></div><div class="gal" tabindex="0" role="region" aria-label="Finishes">${['silicone-and-acrylic-render','lime-plastering-and-heritage','monocouche-render','plastering-and-skimming','sand-and-cement-render','ceilings-and-artex','render-repairs'].map(x=>card(sv(x),u,root)).join('')}</div></section>
 ${compare('house','Drag to compare the house before and after rendering',root,`<h2>Cracked render, gone</h2><p>Cracked, blown or stained render comes off. A new coat keeps the weather out and changes the whole house. <a href="${u('services/rendering/')}">House rendering</a></p>`)}
 ${quote()}
-<section class="band dark" style="padding-top:0"><div class="in"><h2 style="font-size:clamp(1.8rem,2.4vw,2.4rem)">Where we work</h2><ul class="towns" style="margin-top:22px">${areas.map(a=>`<li><a href="${u(`areas/${a.slug}/`)}">${a.name}</a></li>`).join('')}</ul></div></section>
+<section class="band green"><div class="in"><h2 style="font-size:clamp(1.8rem,2.4vw,2.4rem)">Where we work</h2><ul class="towns" style="margin-top:22px">${areas.map(a=>`<li><a href="${u(`areas/${a.slug}/`)}">${a.name}</a></li>`).join('')}</ul></div></section>
 ${faqBand(homeFaq)}`});
 
 // ---------- services

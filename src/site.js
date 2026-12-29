@@ -4,6 +4,12 @@
   b.onclick=()=>set(!R.classList.contains('open'));addEventListener('keydown',e=>{if(e.key==='Escape'&&R.classList.contains('open')){set(false);b.focus()}});
   document.getElementById('nav').onclick=()=>set(false);
 }
+// Price button that sits under the thumb on phones, out of the way where it isn't needed
+{
+  const t=document.querySelector('.thumb'),film=document.querySelector('.film');
+  if(t){const busy=new Set,q=document.getElementById('quote'),show=()=>t.classList.toggle('up',!busy.size&&scrollY>(film?film.offsetHeight-innerHeight*1.05:innerHeight*.6));
+    const o=new IntersectionObserver(E=>{E.forEach(e=>e.isIntersecting?busy.add(e.target):busy.delete(e.target));show()});o.observe(q);o.observe(document.querySelector('footer'));addEventListener('scroll',show,{passive:true})}
+}
 // Finishes gallery arrows
 document.querySelectorAll('.gal').forEach(g=>{
   const[p,n]=g.parentElement.querySelectorAll('.arr button'),go=d=>g.scrollBy({left:d*(g.firstElementChild.offsetWidth+14),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
