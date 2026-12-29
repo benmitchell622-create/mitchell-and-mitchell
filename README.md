@@ -15,6 +15,6 @@ Fill in `site.config.json`: `url`, `phone` and `email`. Then check every figure 
 - `src/quote.mjs`, `src/quote.js`: the price guide form
 - `src/style.css`, `src/site.js`: look and behaviour
 - `build.mjs`: page layouts, search data (JSON-LD), `sitemap.xml`, `robots.txt`, `llms.txt`
-- `tools/textures.py`: generates the wall textures. They are illustrations, not photos of finished jobs.
+- `tools/film/`: Blender scripts that make the scrolling film and every picture (`house.py`, `room.py`), and `pack.py`, which shrinks them for the web. They are computer-made illustrations, not photos of finished jobs.
 
-Fonts: Young Serif and Hanken Grotesk, SIL Open Font License (`static/fonts/LICENSE.txt`).
+Fonts: Libre Caslon Condensed and Hanken Grotesk, SIL Open Font License (`static/fonts/LICENSE.txt`).
