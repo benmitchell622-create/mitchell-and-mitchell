@@ -13,6 +13,7 @@ Fill in `site.config.json`: `url`, `phone` and `email`. Then check every figure 
 
 ## Where things are
 - `src/services.mjs`, `src/areas.mjs`, `src/guides.mjs`: the words on each page
+- `src/extras.mjs`: the numbered steps on service pages and guides, and the outside sources they link to
 - `src/prices.json`: every rate and size behind the price guide
 - `src/costs.mjs`: turns those rates into the price tables on service pages and guides
 - `src/quote.mjs`, `src/quote.js`: the price guide form
