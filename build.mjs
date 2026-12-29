@@ -25,6 +25,9 @@ const business=strip({'@type':'HomeAndConstructionBusiness','@id':ORG,name:N,url
  knowsAbout:services.map(s=>s.name),sameAs:[cfg.googleBusinessProfile,...cfg.socialLinks].filter(Boolean),
  hasOfferCatalog:{'@type':'OfferCatalog',name:'Plastering and rendering services',itemListElement:services.map(s=>({'@type':'Offer',itemOffered:{'@type':'Service',name:s.name,url:`${BASE}/services/${s.slug}/`}}))}});
 
+// The logo mark is drawn in the text colour, so it works on any background
+const MARK=id=>fs.readFileSync('static/logo-mark.svg','utf8').trim().replace('<svg ','<svg class="mark" aria-hidden="true" ').replaceAll('#d9f252','currentColor').replace('id="m"',`id="${id}"`).replace('#m)',`#${id})`);
+const NAME=N.replace(/ (\S+)$/,' <b>$1</b>');
 function page(p,{title,desc,crumbs=[],body,ld=[],faq=[],noindex,inMap=true,img}){
   const depth=p.split('/').filter(Boolean).length, up='../'.repeat(depth)||'./', file=p.endsWith('.html');
   const root=R0=file?'/':up;
@@ -43,7 +46,7 @@ function page(p,{title,desc,crumbs=[],body,ld=[],faq=[],noindex,inMap=true,img})
 ${!LIVE||noindex?'<meta name="robots" content="noindex">':'<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">'}
 ${LIVE&&!noindex?`<link rel="canonical" href="${url}">`:''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${N}"><meta property="og:locale" content="en_GB"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A newly rendered Sussex house at dusk with the lights on"><meta name="twitter:card" content="summary_large_image">
-<meta name="geo.region" content="GB-ESX"><meta name="theme-color" content="#10171a">
+<meta name="geo.region" content="GB-ESX"><meta name="theme-color" content="#14222d">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${root}apple-touch-icon.png"><link rel="preload" href="${root}fonts/trowel.woff2" as="font" type="font/woff2" crossorigin>
 ${p===''?`<link rel="preload" as="image" href="${root}film/t/000.webp" media="(max-aspect-ratio:4/5)" fetchpriority="high"><link rel="preload" as="image" href="${root}film/w/000.webp" media="not all and (max-aspect-ratio:4/5)" fetchpriority="high">`:''}
 <style>${css.replaceAll('FONTS',root+'fonts')}</style>
@@ -51,11 +54,11 @@ ${p===''?`<link rel="preload" as="image" href="${root}film/t/000.webp" media="(m
 <script>document.documentElement.classList.add('js')</script></head><body${p===''?' class="film-page"':''}>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="top"><div class="in"><a class="brand" href="${u('')}">${N}</a>
+<header class="top"><div class="in"><a class="brand" href="${u('')}">${MARK('mh')}<span>${NAME}</span></a>
 <nav id="nav" aria-label="Main"><a href="${u('services/')}">Services</a><a href="${u('areas/')}">Areas</a><a href="${u('guides/')}">Guides</a><a href="${u('about/')}">About</a></nav>
 <a class="btn" href="${cfg.phone?'tel:'+tel:u('contact/')}">${cfg.phone?'Call '+esc(cfg.phone):'Price guide'}</a><button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button></div></header>
 <main id="main">${crumbs.length&&!img?`<div style="padding:20px var(--g) 0"><div class="in">${crumbNav(crumbs,u)}</div></div>`:''}${main}</main>
-<footer><div class="in">${LIVE?'':`<div class="draft">Draft, hidden from Google. Needs ${missing.map(m=>({url:'web address',phone:'phone number',email:'email',pricesApproved:'your OK on the prices'}[m])).join(', ')}.</div>`}<a class="big" href="${u('')}" >${N}</a><div class="cols"><div><p style="max-width:34ch">Plastering, rendering and lime work across East Sussex, from the Hastings and Bexhill area.</p>${contactLines()}<p><a href="${u('privacy/')}">Privacy</a></p><p style="max-width:34ch;color:#ffffffa6">Photos are stock pictures, not our own jobs. The before pictures are edited to show the change, and the house film is computer-made.</p></div>
+<footer><div class="in">${LIVE?'':`<div class="draft">Draft, hidden from Google. Needs ${missing.map(m=>({url:'web address',phone:'phone number',email:'email',pricesApproved:'your OK on the prices'}[m])).join(', ')}.</div>`}<a class="big" href="${u('')}">${MARK('mf')}<span>${NAME}</span></a><div class="cols"><div><p style="max-width:34ch">Plastering, rendering and lime work across East Sussex, from the Hastings and Bexhill area.</p>${contactLines()}<p><a href="${u('privacy/')}">Privacy</a></p><p style="max-width:34ch;color:#ffffffa6">Photos are stock pictures, not our own jobs. The before pictures are edited to show the change, and the house film is computer-made.</p></div>
 <nav aria-label="Services"><h2>Services</h2><ul>${services.map(s=>`<li><a href="${u(`services/${s.slug}/`)}">${s.name}</a></li>`).join('')}</ul></nav>
 <nav aria-label="Areas"><h2>Areas</h2><ul>${areas.map(a=>`<li><a href="${u(`areas/${a.slug}/`)}">${a.name}</a></li>`).join('')}</ul></nav>
 <nav aria-label="Guides"><h2>Guides</h2><ul>${guides.map(g=>`<li><a href="${u(`guides/${g.slug}/`)}">${g.name}</a></li>`).join('')}</ul></nav></div></div></footer>

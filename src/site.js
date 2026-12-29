@@ -17,16 +17,31 @@ document.querySelectorAll('.gal').forEach(g=>{
 });
 // Rough walls wipe away to finished ones as they come into view
 {
-  const o=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting&&[...e.target.querySelectorAll('img')].every(i=>i.complete)){e.target.classList.add('done');o.unobserve(e.target)}}),{threshold:[.3,.45,.6,.8]});
+  const o=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting&&[...e.target.querySelectorAll('img')].every(i=>i.complete&&i.naturalWidth)){e.target.classList.add('done');o.unobserve(e.target)}}),{threshold:[.5,.6,.7,.8]});
   document.querySelectorAll('.wipe').forEach(c=>{o.observe(c);c.querySelectorAll('img').forEach(i=>i.addEventListener('load',()=>{o.unobserve(c);o.observe(c)}))});
 }
-// Before and after: slides by itself the first time, then follows the visitor's finger
+// Before and after: sweeps across by itself, then follows a finger anywhere on the picture.
+// The range input is only for keyboards and screen readers: iPhones ignore drags that miss its tiny handle.
 document.querySelectorAll('.ba').forEach(b=>{
-  const r=b.querySelector('input'),set=v=>{b.style.setProperty('--x',v+'%');r.value=v};let mine=false;
-  r.addEventListener('input',()=>{mine=true;set(+r.value)});r.addEventListener('pointerdown',()=>mine=true);
+  const r=b.querySelector('input'),pic=b.querySelector('img');let mine=false,down=null,x=50;
+  const set=v=>{x=Math.max(0,Math.min(100,v));b.style.setProperty('--x',x+'%');r.value=x},at=e=>{const q=pic.getBoundingClientRect();set((e.clientX-q.left)/q.width*100)};
+  r.addEventListener('input',()=>{mine=true;set(+r.value)});
+  b.addEventListener('pointerdown',e=>{
+    if(e.button||e.target.closest('a')||e.clientY>pic.getBoundingClientRect().bottom)return;
+    down={id:e.pointerId,x:e.clientX,y:e.clientY,on:e.pointerType==='mouse'};if(down.on){mine=true;b.setPointerCapture(e.pointerId);b.classList.add('held');at(e);e.preventDefault()}
+  });
+  b.addEventListener('pointermove',e=>{
+    if(!down||e.pointerId!==down.id)return;
+    if(!down.on){if(Math.abs(e.clientX-down.x)<5||Math.abs(e.clientX-down.x)<Math.abs(e.clientY-down.y))return;down.on=mine=true;b.setPointerCapture(e.pointerId);b.classList.add('held')} // sideways is a drag, up and down is a scroll
+    at(e);
+  });
+  b.addEventListener('pointerup',e=>{if(down&&!down.on&&Math.abs(e.clientY-down.y)<8){mine=true;at(e)}down=null;b.classList.remove('held')});
+  b.addEventListener('pointercancel',()=>{down=null;b.classList.remove('held')});
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;set(100);
-  const stop=innerWidth<761&&b.querySelector('[src*=house]')?72:42; // on phones the house's wall sits to the right
-  new IntersectionObserver((E,o)=>{if(!E[0].isIntersecting)return;o.disconnect();let t0;const go=t=>{if(mine)return;t0??=t;const p=Math.min(1,Math.max(0,(t-t0-500)/2200)),e=1-(1-p)**3;set(100-(100-stop)*e);if(p<1)requestAnimationFrame(go)};requestAnimationFrame(go)},{threshold:.55}).observe(b);
+  // all wrecked, all finished, then settle with both showing
+  const stop=innerWidth<761&&b.querySelector('[src*=house]')?72:46,K=[[0,100],[500,100],[2500,6],[3100,6],[4300,stop]];let t0,run=false;
+  const go=t=>{if(mine)return;t0??=t;const d=t-t0;let i=1;while(i<K.length-1&&d>K[i][0])i++;const[p,v]=K[i-1],[q,w]=K[i],k=Math.min(1,(d-p)/(q-p)),e=k*k*(3-2*k);set(v+(w-v)*e);if(d<4300)requestAnimationFrame(go)};
+  new IntersectionObserver((E,o)=>{if(E.at(-1).isIntersecting&&!run){run=true;o.disconnect();requestAnimationFrame(go)}},{threshold:.5}).observe(pic);
 });
 // The film: scroll position picks the frame
 {
