@@ -37,11 +37,11 @@ function page(p,{title,desc,crumbs=[],body,ld=[],faq=[],noindex,inMap=true,img})
   const full=title.length<=36?`${title} | ${N}`:title;
   const html=`<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(full)}</title>${PREVIEW&&p===''?`<meta name="claude:search" content="Preview of a plastering and rendering company website. Visitors drag a trowel to plaster a bare brick wall, compare wall finishes, pick a wall type and read town and service pages. Chalk, dark flint and ochre look.">`:''}
+<title>${esc(full)}</title>${PREVIEW&&p===''?`<meta name="claude:search" content="Preview of a plastering and rendering company website. Scrolling plays a film of a brick house being rendered. Visitors compare finishes, get a price guide and read town and service pages.">`:''}
 <meta name="description" content="${esc(desc)}">
 ${!LIVE||noindex?'<meta name="robots" content="noindex">':'<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">'}
 ${LIVE&&!noindex?`<link rel="canonical" href="${url}">`:''}
-<meta property="og:type" content="website"><meta property="og:site_name" content="${N}"><meta property="og:locale" content="en_GB"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Plaster being laid over a brick wall"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="${N}"><meta property="og:locale" content="en_GB"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${BASE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A newly rendered Sussex house at dusk with the lights on"><meta name="twitter:card" content="summary_large_image">
 <meta name="geo.region" content="GB-ESX"><meta name="theme-color" content="#10171a">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${root}apple-touch-icon.png"><link rel="preload" href="${root}fonts/caslon.woff2" as="font" type="font/woff2" crossorigin>
 ${p===''?`<link rel="preload" as="image" href="${root}film/t/000.webp" media="(max-aspect-ratio:4/5)" fetchpriority="high"><link rel="preload" as="image" href="${root}film/w/000.webp" media="not all and (max-aspect-ratio:4/5)" fetchpriority="high">`:''}
@@ -67,7 +67,8 @@ const contactLines=()=>(cfg.phone?`<p><a href="tel:${tel}">${esc(cfg.phone)}</a>
 const faqs=f=>f.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 const faqBand=(f,h='Common questions')=>`<section class="band"><div class="in two"><h2>${h}</h2><div>${faqs(f)}</div></div></section>`;
 const PIC={skim:['room','A wall half way through being skimmed'],roughcast:['ceiling','A textured ceiling being skimmed flat'],lime:['lime','Lime render around a sash window'],monocouche:['monocouche','Monocouche render around a sash window'],silicone:['silicone','Silicone render around a sash window'],'sand-cement':['sand-cement','Sand and cement render around a sash window'],done:['house','A rendered Sussex house'],half:['house-half','A brick house part way through being rendered'],dusk:['house-dusk','A rendered house at dusk']};
-const still=(k,root,o='loading="lazy"')=>`<img src="${root}img/${PIC[k][0]}.webp" alt="${PIC[k][1]}" ${o}>`;
+const dims=k=>{const b=fs.readFileSync(`static/img/${k}.webp`);if(b.toString('latin1',12,16)==='VP8 ')return[b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];throw Error('unexpected webp type '+k)};
+const still=(k,root,o='loading="lazy"')=>`<img src="${root}img/${PIC[k][0]}.webp" alt="${PIC[k][1]}" width="${dims(PIC[k][0])[0]}" height="${dims(PIC[k][0])[1]}" ${o}>`;
 const head=(t,c,u,root,h1,lede,cta=true)=>`<div class="ph"><div class="txt">${crumbNav(c,u)}<h1>${h1}</h1><p class="lede">${lede}</p>${cta?`<div class="acts"><a class="btn" href="#quote">See your price</a>${cfg.phone?`<a href="tel:${tel}">or call ${esc(cfg.phone)}</a>`:''}</div>`:''}</div><figure>${still(t,root,'fetchpriority="high"')}</figure></div>`;
 const sections=b=>b.map(([h,p])=>`<section><h2>${h}</h2>${p.map(x=>`<p>${x}</p>`).join('')}</section>`).join('');
 let R0='';
@@ -131,9 +132,11 @@ page('404.html',{title:'Page not found',desc:'That page does not exist.',noindex
 
 // ---------- files for search engines and AI assistants
 const w=(f,t)=>fs.writeFileSync(path.join(OUT,f),t);
-w('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p=>`<url><loc>${p.url}</loc><lastmod>${cfg.updated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+// pictures that carry meaning (decorative ones have an empty alt)
+const pageImgs=p=>[...new Set([...fs.readFileSync(`${OUT}/${p.p}index.html`,'utf8').matchAll(/<img src="[^"]*img\/([\w-]+\.webp)" alt="[^"]/g)].map(m=>m[1]))];
+w('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${pages.map(p=>`<url><loc>${p.url}</loc><lastmod>${cfg.updated}</lastmod>${pageImgs(p).map(i=>`<image:image><image:loc>${BASE}/img/${i}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
 const bots=['Googlebot','Bingbot','Google-Extended','OAI-SearchBot','ChatGPT-User','GPTBot','Claude-SearchBot','Claude-User','ClaudeBot','PerplexityBot','Perplexity-User','Applebot','Applebot-Extended'];
 w('robots.txt',LIVE?`# Search engines and AI assistants are welcome\n${bots.map(b=>'User-agent: '+b).join('\n')}\nAllow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`:'# Draft: blocked until the web address, phone and email are set\nUser-agent: *\nDisallow: /\n');
-const sec=(h,pre)=>`\n## ${h}\n${pages.filter(p=>p.p.startsWith(pre)&&p.p!==pre).map(p=>`- [${p.title}](${p.url}): ${p.desc}`).join('\n')}\n`;
+const sec=(h,pre)=>`\n## ${h}\n${pages.filter(p=>p.p.startsWith(pre)&&p.p!==pre).map(p=>`- [${p.title.replace(` | ${N}`,'')}](${p.url}): ${p.desc}`).join('\n')}\n`;
 w('llms.txt',`# ${N}\n\n> Plasterers and renderers based in the Hastings and Bexhill area, covering all of East Sussex, UK. More than 20 years in the trade. Skimming, ceilings, monocouche, silicone, acrylic, sand and cement, and lime for old and listed buildings.\n\n${cfg.phone?`- Phone: ${cfg.phone}\n`:''}${cfg.email?`- Email: ${cfg.email}\n`:''}- Towns: ${areas.map(a=>a.name).join('; ')}\n${sec('Services','services/')}${sec('Areas','areas/')}${sec('Guides','guides/')}\n## Common questions\n${homeFaq.map(([q,a])=>`\n### ${q}\n${a}\n`).join('')}`);
 console.log(`${pages.length} pages -> ${OUT}/  ${LIVE?'LIVE: open to Google':'DRAFT: hidden from Google until set: '+missing.join(', ')}`);
