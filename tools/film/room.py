@@ -41,11 +41,12 @@ def skim(axis, pos, textured=False):
     if BOARDS and not textured:   # fresh grey plasterboard with pale jointing tape every 1.2m, screws between
         xz = n('SeparateXYZ', _0=P).outputs; near = lambda v, step, w: ma('LESS_THAN', ma('ABSOLUTE', ma('SUBTRACT', ma('FRACT', ma('DIVIDE', v, step)), .5)), w / step)
         old = mix(ma('MULTIPLY', pat, .5), rgb('a3a7a6'), rgb('b0b3b0')); old = mix(near(xz[0], 1.2, .027), old, rgb('dcd8cb')); old = mix(ma('MULTIPLY', near(xz[0], .4, .006), near(xz[2], .3, .006)), old, rgb('55595a'))
+    if textured: old = mix(big, rgb('e4dfd2'), rgb('cfc8b8'))   # old white Artex
     wet = ma('SUBTRACT', 1., ma('MULTIPLY', d, .42, True), True); pink = mix(big, rgb('ddb9a0'), rgb('e6c8b2')); new = mix(ma('MULTIPLY', wet, .8), pink, rgb('a5745b'))
     L(mix(mk, old, new), b.inputs['Base Color'])
     rr = ma('SUBTRACT', .75, ma('MULTIPLY', ma('MULTIPLY', wet, mk), .42)); L(rr, b.inputs['Roughness'])
     tex = n('TexNoise', Vector=P, Scale=34. if textured else 8., Detail=4., Distortion=2.5 if textured else 0.).outputs[0]
-    h = ma('ADD', ma('MULTIPLY', ma('SUBTRACT', 1., mk), ma('MULTIPLY', tex, .035 if textured else .008)), ma('MULTIPLY', mk, ma('ADD', .012 if not textured else .03, ma('MULTIPLY', big, .004))))
+    h = ma('ADD', ma('MULTIPLY', ma('SUBTRACT', 1., mk), ma('MULTIPLY', tex, .06 if textured else .008)), ma('MULTIPLY', mk, ma('ADD', .012 if not textured else .03, ma('MULTIPLY', big, .004))))
     u = n('Bump', Strength=1., Distance=1., Height=h); L(u.outputs[0], b.inputs['Normal']); return m
 X, Y, Z = 4.6, 5.2, 2.75
 wall = mat('w', 'c9b8a2', .8); floor = mat('sheet', 'a79f8f', .9, 0, (3., .05)); white = mat('white', 'efece4', .4); wood = mat('wood', 'a87b4c', .6, 0, (20, .002)); steel = mat('steel', 'c5cacc', .18, 1.); blk = mat('bucket', '20262a', .45); mud = mat('mud', 'c99c82', .35, 0, (12, .02)); och = mat('ochre', 'd9a431', .5)
