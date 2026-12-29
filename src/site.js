@@ -28,8 +28,10 @@ document.querySelectorAll('.gal').forEach(g=>{
         for(let i=0;i<5;i++)next();
       };
       const size=()=>{const d=Math.min(devicePixelRatio||1,1.5);c.width=innerWidth*d;c.height=c.clientHeight*d;last=-1};
+      // scroll position -> film position, so the picture matches the words on screen
+      const K=[[0,0],[.32,.09],[.56,.46],[.80,.82],[1,1]],when=t=>{let i=1;while(i<K.length-1&&t>K[i][0])i++;const[a,b]=K[i-1],[c,d]=K[i];return b+(t-a)/(c-a)*(d-b)};
       const draw=t=>{
-        let i=Math.round(t*(n-1)),d=0;while(d<n&&!F[i-d]&&!F[i+d])d++;const j=F[i-d]?i-d:i+d,m=F[j];
+        let i=Math.round(when(t)*(n-1)),d=0;while(d<n&&!F[i-d]&&!F[i+d])d++;const j=F[i-d]?i-d:i+d,m=F[j];
         if(m&&j!==last){const k=Math.max(c.width/m.width,c.height/m.height),w=m.width*k,h=m.height*k;x.drawImage(m,(c.width-w)*(tall.matches?.5:.72),(c.height-h)/2,w,h);last=j;c.classList.add('on')}
         for(const b of beats){const a=+b.dataset.in,z=+b.dataset.out,o=Math.max(0,Math.min(1,(t-a)/.035,(z-t)/.035)),y=t<(a+Math.min(z,1))/2?1:-1;b.style.opacity=o;b.style.visibility=o?'visible':'hidden';b.style.transform=`translateY(${(1-o)*46*y}px)`}
         rail.forEach((l,i)=>{const p=Math.max(0,Math.min(1,(t-stops[i])/(stops[i+1]-stops[i])));l.style.setProperty('--p',p);l.classList.toggle('on',p>0&&p<1||(i===3&&p===1))});
