@@ -6,26 +6,6 @@ document.documentElement.classList.add('js');
   tabs.forEach((t,i)=>{t.onclick=()=>show(i);t.onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const n=(i+d+tabs.length)%tabs.length;show(n);tabs[n].focus()}}});
   if(tabs.length)show(0);
 }
-// Quote form
-{
-  const f=document.querySelector('form[data-quote]');
-  if(f)f.addEventListener('submit',async e=>{
-    e.preventDefault();
-    const msg=f.querySelector('.msg'),btn=f.querySelector('button'),d=new FormData(f),{endpoint,email}=f.dataset;
-    if(d.get('website'))return;
-    d.delete('website');
-    if(endpoint){
-      btn.disabled=true;msg.textContent='Sending…';
-      try{const r=await fetch(endpoint,{method:'POST',body:d,headers:{Accept:'application/json'}});if(!r.ok)throw 0;f.reset();msg.textContent='Thanks, your message has been sent. We will be in touch.'}
-      catch{msg.textContent='Sorry, that did not send. Please call or email us instead.'}
-      btn.disabled=false;
-    }else if(email){
-      const t=[...d].map(([k,v])=>k+': '+v).join('\n');
-      location.href='mailto:'+email+'?subject='+encodeURIComponent('Quote request: '+d.get('Job')+', '+d.get('Town'))+'&body='+encodeURIComponent(t);
-      msg.textContent='Your email app should open with the message ready to send. If it does not, email '+email+'.';
-    }else msg.textContent='This is a preview, so nothing was sent. Enquiries switch on once contact details are added.';
-  });
-}
 // Plaster-the-wall hero
 {
   const hero=document.querySelector('.hero'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;

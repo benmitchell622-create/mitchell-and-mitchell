@@ -12,7 +12,8 @@ for(const f of files){const h=fs.readFileSync(path.join(D,f),'utf8'),e=m=>bad.pu
  for(const m of h.matchAll(/<img (?![^>]*alt=)/g))e('image without alt');
  const ld=JSON.parse(one(/ld\+json">([\s\S]*?)<\/script>/)), g=ld['@graph'], vis=text(h);
  for(const q of g.find(x=>x['@type']==='FAQPage')?.mainEntity||[])if(!vis.includes(q.name)||!vis.includes(q.acceptedAnswer.text))e('FAQ data not visible on page: '+q.name);
- for(const m of h.matchAll(/(?:href|src|srcset|data-[dm])="([^"]+)"|url\(([^)]+)\)/g)){const r=m[1]||m[2];if(/^(https?:|mailto:|tel:)/.test(r))continue;links++;
+ for(const m of h.matchAll(/(?:href|src|srcset|data-[dm])="([^"]+)"|url\(([^)]+)\)/g)){const r=m[1]||m[2];if(/^(https?:|mailto:|tel:)/.test(r)||(m[2]&&r[0]==='#'))continue; // url(#x) is a drawing pattern, not a link
+  links++;
   let[p,a]=r.split('#');let to=p===''?f:p.startsWith('/')?p.slice(1):path.join(path.dirname(f),p);if(p&&(p.endsWith('/')||to===''||to==='.'))to=path.join(to,'index.html');
   if(!fs.existsSync(path.join(D,to))){e('dead link '+r);continue}linked.add(to);
   if(a&&!fs.readFileSync(path.join(D,to),'utf8').includes(`id="${a}"`))e('missing #'+a)}}

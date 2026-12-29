@@ -2,11 +2,12 @@
 //   --out=folder  other output folder     --preview  links end in index.html, for simple file hosts
 //   SITE_CONFIG='{"phone":"..."}'  override site.config.json for a test build
 import fs from 'node:fs'; import path from 'node:path';
-import {services} from './src/services.mjs'; import {areas} from './src/areas.mjs'; import {guides} from './src/guides.mjs';
+import {services} from './src/services.mjs'; import {areas} from './src/areas.mjs'; import {guides} from './src/guides.mjs'; import {quoteForm} from './src/quote.mjs';
+const prices=JSON.parse(fs.readFileSync('src/prices.json','utf8'));
 const arg=k=>process.argv.find(a=>a.startsWith('--'+k))?.split('=')[1]??process.argv.includes('--'+k);
 const OUT=arg('out')||'dist', PREVIEW=arg('preview');
 const cfg={...JSON.parse(fs.readFileSync('site.config.json','utf8')),...JSON.parse(process.env.SITE_CONFIG||'{}')};
-const missing=['url','phone','email'].filter(k=>!cfg[k]), LIVE=!missing.length;
+const missing=['url','phone','email','pricesApproved'].filter(k=>!cfg[k]), LIVE=!missing.length;
 const BASE=(cfg.url||'https://web-address-not-set.invalid').replace(/\/+$/,''), N=cfg.name;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const strip=o=>JSON.parse(JSON.stringify(o,(k,v)=>v===''||(Array.isArray(v)&&!v.length)?undefined:v));
@@ -15,7 +16,7 @@ const css=fs.readFileSync('src/style.css','utf8').replace(/\/\*.*?\*\//gs,'').re
 const tel=cfg.phone.replace(/[^\d+]/g,'').replace(/^0/,'+44');
 const ORG=BASE+'/#business', pages=[];
 fs.rmSync(OUT,{recursive:true,force:true}); fs.mkdirSync(OUT,{recursive:true});
-fs.cpSync('static',OUT,{recursive:true,filter:f=>!f.endsWith('og-base.jpg')}); fs.copyFileSync('src/site.js',OUT+'/site.js');
+fs.cpSync('static',OUT,{recursive:true,filter:f=>!f.endsWith('og-base.jpg')}); for(const f of['site.js','quote.js'])fs.copyFileSync('src/'+f,OUT+'/'+f);
 
 const business=strip({'@type':'HomeAndConstructionBusiness','@id':ORG,name:N,url:BASE+'/',telephone:tel,email:cfg.email,image:BASE+'/og.jpg',logo:BASE+'/icon-512.png',
  description:'Plastering, skimming, house rendering and lime work across East Sussex, by plasterers with more than 20 years in the trade.',
@@ -26,7 +27,7 @@ const business=strip({'@type':'HomeAndConstructionBusiness','@id':ORG,name:N,url
 
 function page(p,{title,desc,crumbs=[],body,ld=[],faq=[],noindex,inMap=true,img}){
   const depth=p.split('/').filter(Boolean).length, up='../'.repeat(depth)||'./', file=p.endsWith('.html');
-  const root=file?'/':up;
+  const root=R0=file?'/':up;
   const u=t=>{const[a,h]=t.split('#');return (root+a+(PREVIEW&&(a===''||a.endsWith('/'))?'index.html':''))+(h?'#'+h:'')};
   const url=BASE+'/'+p;
   const graph=[business,{'@type':'WebSite','@id':BASE+'/#site',url:BASE+'/',name:N,publisher:{'@id':ORG},inLanguage:'en-GB'},
@@ -48,16 +49,16 @@ ${p===''?`<link rel="preload" as="image" href="${root}img/hero-m-wall.webp" medi
 <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')}</script>
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
-${LIVE?'':`<div class="draft">Draft site, hidden from Google. Still to add: ${missing.map(m=>({url:'web address',phone:'phone number',email:'email'}[m])).join(', ')}.</div>`}
+${LIVE?'':`<div class="draft">Draft site, hidden from Google. Still to add: ${missing.map(m=>({url:'web address',phone:'phone number',email:'email',pricesApproved:'your OK on the prices'}[m])).join(', ')}.</div>`}
 <header class="top"><div class="in"><a class="brand" href="${u('')}">${mark}<span>${N}</span></a>
 <nav aria-label="Main"><a href="${u('services/')}">Services</a><a href="${u('areas/')}">Areas</a><a href="${u('guides/')}">Guides</a><a href="${u('about/')}">About</a></nav>
-<a class="btn" href="${cfg.phone?'tel:'+tel:u('contact/')}">${cfg.phone?'Call '+esc(cfg.phone):'Get a quote'}</a></div></header>
+<a class="btn" href="${cfg.phone?'tel:'+tel:u('contact/')}">${cfg.phone?'Call '+esc(cfg.phone):'Price guide'}</a></div></header>
 <main id="main">${crumbs.length&&!img?`<div style="padding:20px var(--g) 0"><div class="in">${crumbNav(crumbs,u)}</div></div>`:''}${body(u,root)}</main>
 <footer><div class="in cols"><div><a class="brand" href="${u('')}">${mark}<span>${N}</span></a><p style="margin-top:14px;max-width:34ch">Plastering, rendering and lime work across East Sussex, from the Hastings and Bexhill area.</p>${contactLines()}<p><a href="${u('privacy/')}">Privacy</a></p></div>
 <nav aria-label="Services"><h2>Services</h2><ul>${services.map(s=>`<li><a href="${u(`services/${s.slug}/`)}">${s.name}</a></li>`).join('')}</ul></nav>
 <nav aria-label="Areas"><h2>Areas</h2><ul>${areas.map(a=>`<li><a href="${u(`areas/${a.slug}/`)}">${a.name}</a></li>`).join('')}</ul></nav>
 <nav aria-label="Guides"><h2>Guides</h2><ul>${guides.map(g=>`<li><a href="${u(`guides/${g.slug}/`)}">${g.name}</a></li>`).join('')}</ul></nav></div></footer>
-<script src="${root}site.js" defer></script></body></html>`;
+<script src="${root}site.js" defer></script><script src="${root}quote.js" defer></script></body></html>`;
   const f=path.join(OUT,file?p:p+'index.html'); fs.mkdirSync(path.dirname(f),{recursive:true}); fs.writeFileSync(f,html.replace(/\n+/g,'\n'));
   if(inMap&&!noindex)pages.push({url,title:full,desc,p});
 }
@@ -66,15 +67,10 @@ const crumbNav=(c,u)=>`<nav class="crumb" aria-label="Breadcrumb"><a href="${u('
 const contactLines=()=>(cfg.phone?`<p><a href="tel:${tel}">${esc(cfg.phone)}</a></p>`:'')+(cfg.email?`<p><a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a></p>`:'');
 const faqs=f=>f.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 const faqBand=(f,h='Common questions')=>`<section class="band"><div class="in two"><h2>${h}</h2><div>${faqs(f)}</div></div></section>`;
-const head=(t,c,u,root,h1,lede,cta=true)=>`<div class="ph" style="background-image:url(${root}img/finish-${t}.webp)"><div class="in"><div class="card">${crumbNav(c,u)}<h1>${h1}</h1><p class="lede">${lede}</p>${cta?`<div class="acts"><a class="btn" href="#quote">Get a quote</a>${cfg.phone?`<a href="tel:${tel}">or call ${esc(cfg.phone)}</a>`:''}</div>`:''}</div></div></div>`;
+const head=(t,c,u,root,h1,lede,cta=true)=>`<div class="ph" style="background-image:url(${root}img/finish-${t}.webp)"><div class="in"><div class="card">${crumbNav(c,u)}<h1>${h1}</h1><p class="lede">${lede}</p>${cta?`<div class="acts"><a class="btn" href="#quote">Get a price guide</a>${cfg.phone?`<a href="tel:${tel}">or call ${esc(cfg.phone)}</a>`:''}</div>`:''}</div></div></div>`;
 const sections=b=>b.map(([h,p])=>`<section><h2>${h}</h2>${p.map(x=>`<p>${x}</p>`).join('')}</section>`).join('');
-const quote=(job='',town='')=>`<section class="band dark" id="quote"><div class="in two"><div><h2>Tell us about the job</h2><p style="margin-top:18px">Your town, rough sizes and what the walls are like now is plenty to start with. If you have photos, say so and we will ask for them.</p>${contactLines()}</div>
-<form data-quote data-endpoint="${esc(cfg.formEndpoint)}" data-email="${esc(cfg.email)}">
-<label>Your name<input name="Name" autocomplete="name" required></label><label>Phone<input name="Phone" type="tel" autocomplete="tel" required></label>
-<label>Email<input name="Email" type="email" autocomplete="email"></label><label>Town or village<input name="Town" value="${esc(town)}" required></label>
-<label class="wide">What do you need?<select name="Job">${services.map(s=>`<option${s.slug===job?' selected':''}>${s.name}</option>`).join('')}<option>Not sure yet</option></select></label>
-<label class="wide">About the job<textarea name="Details" rows="4"></textarea></label><label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-<div class="wide"><button class="btn">Send request</button></div><p class="msg wide" role="status"></p></form></div></section>`;
+let R0='';
+const quote=(job='',town='')=>quoteForm({cfg,esc,prices,job,town,root:R0,contact:[cfg.phone&&`Call <a href="tel:${tel}">${esc(cfg.phone)}</a>`,cfg.email&&`email <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>`].filter(Boolean).join(' or ')+(cfg.phone||cfg.email?'.':'')});
 const list=(items)=>`<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
 
 // ---------- home
@@ -86,7 +82,7 @@ const walls=[
  {n:'Pebbledash you want rid of',h:'Mesh and base coat, then silicone',t:'Works when the pebbledash is still stuck fast. If it sounds hollow, that part comes off first.',l:'silicone-and-acrylic-render',c:[['brick','Brick',26],['roughcast','Old pebbledash',28],['sand-cement','Meshed base',26],['silicone','Silicone',20]]},
  {n:'Tired walls or ceilings indoors',h:'A fresh two-coat skim',t:'If the old plaster is sound, it is prepared and skimmed. If it is hollow, it comes off or gets boarded.',l:'plastering-and-skimming',c:[['brick','Wall',30],['sand-cement','Old plaster',30],['skim','Two-coat skim',40]]}];
 const homeFaq=[['Which areas do you cover?','All of East Sussex: Hastings, St Leonards, Bexhill, Battle, Rye, Eastbourne, Hailsham, Lewes, Uckfield, Crowborough, Heathfield, Seaford, Newhaven, Peacehaven, and Brighton and Hove, plus the villages between them.'],
- ['What does plastering or rendering cost?','It depends mostly on preparation, access and material, so we price the actual job. Photos and rough sizes are often enough for a ballpark figure before a visit.'],
+ ['What does plastering or rendering cost?','It depends mostly on preparation, access and material, so the firm price comes after we have seen the job. The price guide on this page gives you a likely range in about a minute.'],
  ['Do you work on old and listed houses?','Yes. We plaster and render in lime, which lets old solid walls dry out. Listed buildings may need consent from the council before work starts.'],
  ['Can you render a house near the sea?','Yes. We use beads that will not rust and favour finishes that shed water, such as silicone on modern walls and lime on old ones.'],
  ['Do you take on small jobs?','Tell us what it is. A single ceiling or a patch is easier to fit in when it can go alongside other work nearby.']];
@@ -94,7 +90,7 @@ page('',{title:'Plastering & Rendering in East Sussex',desc:'Plasterers and rend
 body:(u,root)=>`<section class="hero"><picture><source media="(max-width:760px)" srcset="${root}img/hero-m-wall.webp"><img src="${root}img/hero-wall.webp" width="1800" height="1000" alt="Smooth plaster being laid over a red brick wall" fetchpriority="high"></picture>
 <canvas aria-hidden="true" data-d="${root}img/hero-plaster.webp" data-m="${root}img/hero-m-plaster.webp"></canvas>
 <svg class="trowel" viewBox="0 0 210 120" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f6f6"/><stop offset=".45" stop-color="#aeb8ba"/><stop offset=".55" stop-color="#dfe5e6"/><stop offset="1" stop-color="#8b9698"/></linearGradient><linearGradient id="h" x2="0" y2="1"><stop stop-color="#c98b4e"/><stop offset="1" stop-color="#7d4a22"/></linearGradient></defs><rect x="6" y="26" width="198" height="82" rx="5" fill="#0005"/><rect x="2" y="20" width="198" height="82" rx="5" fill="url(#g)"/><path d="M34 60h132" stroke="#6d777a" stroke-width="9" stroke-linecap="round"/><g fill="#5a6467"><circle cx="50" cy="60" r="3"/><circle cx="100" cy="60" r="3"/><circle cx="150" cy="60" r="3"/></g><rect x="46" y="46" width="116" height="27" rx="13" fill="#0004"/><rect x="42" y="40" width="116" height="27" rx="13" fill="url(#h)"/><path d="M54 47h90" stroke="#fff6" stroke-width="3" stroke-linecap="round"/></svg>
-<div class="in"><div class="txt"><h1>Plastering and rendering across East Sussex</h1><p class="lede">Smooth skims, modern coloured renders and proper lime work, from plasterers with more than 20 years in the trade.</p><div class="acts"><a class="btn" href="#quote">Get a quote</a><a href="${u('services/')}">See all services</a></div></div></div>
+<div class="in"><div class="txt"><h1>Plastering and rendering across East Sussex</h1><p class="lede">Smooth skims, modern coloured renders and proper lime work, from plasterers with more than 20 years in the trade.</p><div class="acts"><a class="btn" href="#quote">Get a price guide</a><a href="${u('services/')}">See all services</a></div></div></div>
 <div class="hint"><span>Go on, plaster the wall</span><button type="button">Start again</button></div></section>
 <div class="facts"><p><b>20+ years</b> in plastering and rendering</p><p><b>Hastings and Bexhill</b> based, covering the whole county</p><p><b>Old and new</b> from lime to the latest renders</p></div>
 <section class="band dark" style="padding-bottom:0;padding-left:0;padding-right:0"><div class="in" style="padding:0 var(--g)"><h2>Six finishes, one trade</h2><p class="lede" style="margin-top:16px">Every wall wants something different. Pick a finish to see where it works and where it does not.</p></div>
@@ -131,8 +127,8 @@ for(const g of guides){const c=[['Guides','guides/'],[g.name,`guides/${g.slug}/`
 // ---------- about, contact, privacy, 404
 page('about/',{title:'About Us',desc:'East Sussex Plastering: plasterers and renderers from the Hastings and Bexhill area with more than 20 years in the trade.',crumbs:[['About','about/']],img:1,
  body:(u,root)=>head('lime',[['About','about/']],u,root,'More than 20 years on the trowel','We are plasterers and renderers from the Hastings and Bexhill area, working on homes across East Sussex.')+`<div class="band"><div class="in art">${sections([['Old walls and new ones',['Some plasterers only skim. Some only spray modern render. We do both, and we work in lime, so the advice you get is about your wall and not about the one product we happen to sell.']],['Straight answers',['If a patch will do, we will say so. If something needs a structural engineer, an asbestos test or the conservation officer before a plasterer, we will say that too.']]])}</div></div>`+quote()});
-page('contact/',{title:'Get a Quote',desc:'Ask for a plastering or rendering quote anywhere in East Sussex. Tell us your town, the job and rough sizes.',crumbs:[['Contact','contact/']],
- body:()=>`<section class="band" style="padding-block:36px 48px"><div class="in"><h1>Get a plastering or rendering quote</h1></div></section>`+quote()});
+page('contact/',{title:'Plastering & Rendering Price Guide',desc:'See a likely price for plastering or rendering in East Sussex. Pick the job, the size and the finish, watch the price build, then ask for a firm quote.',crumbs:[['Contact','contact/']],
+ body:()=>`<section class="band" style="padding-block:36px 48px"><div class="in"><h1>Plastering and rendering price guide</h1></div></section>`+quote()});
 page('privacy/',{title:'Privacy',desc:'How East Sussex Plastering uses the details you send through this website.',crumbs:[['Privacy','privacy/']],
  body:()=>`<article class="band"><div class="in art"><h1 style="margin-bottom:28px">Privacy</h1>${sections([['What we collect',['When you ask for a quote we receive the name, phone number, email address, town and job details you type in. We use them only to reply, price and carry out the work.']],['Who sees it',['We do not sell your details or use them for unrelated marketing. Our email and website providers handle the message for us so that it can reach us.']],['How long we keep it',['Enquiries that do not lead to work are deleted once they are no longer needed. Records of completed jobs are kept as long as tax law requires.']],['Cookies and your rights',[`This website sets no tracking cookies. You can ask to see, correct or delete your details at any time${cfg.email?` by emailing ${esc(cfg.email)}`:''}. You can also complain to the Information Commissioner’s Office at ico.org.uk.`]]])}</div></article>`});
 page('404.html',{title:'Page not found',desc:'That page does not exist.',noindex:true,body:u=>`<section class="band"><div class="in"><h1>That page has been plastered over</h1><p class="lede" style="margin-top:20px">Try <a href="${u('')}">the home page</a>, <a href="${u('services/')}">services</a> or <a href="${u('areas/')}">areas</a>.</p></div></section>`});
