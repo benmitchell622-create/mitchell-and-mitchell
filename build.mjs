@@ -20,7 +20,7 @@ fs.cpSync('static',OUT,{recursive:true,filter:f=>!f.endsWith('og-base.jpg')}); f
 
 const business=strip({'@type':'HomeAndConstructionBusiness','@id':ORG,name:N,url:BASE+'/',telephone:tel,email:cfg.email,image:BASE+'/og.jpg',logo:BASE+'/icon-512.png',
  description:'Plastering, skimming, house rendering and lime work across East Sussex, by plasterers with more than 20 years in the trade.',
- address:{'@type':'PostalAddress',addressRegion:'East Sussex',addressCountry:'GB'},
+ address:{'@type':'PostalAddress',...(cfg.town?{addressLocality:cfg.town}:{}),addressRegion:'East Sussex',...(cfg.postcode?{postalCode:cfg.postcode}:{}),addressCountry:'GB'},...(cfg.openingHours?.length?{openingHoursSpecification:cfg.openingHours.map(h=>({'@type':'OpeningHoursSpecification',dayOfWeek:h.days,opens:h.opens,closes:h.closes}))}:{}),
  areaServed:[{'@type':'AdministrativeArea',name:'East Sussex',sameAs:'https://en.wikipedia.org/wiki/East_Sussex'},...areas.map(a=>({'@type':'Place',name:a.name,geo:{'@type':'GeoCoordinates',latitude:a.lat,longitude:a.lng}}))],
  knowsAbout:services.map(s=>s.name),sameAs:[cfg.googleBusinessProfile,...cfg.socialLinks].filter(Boolean),
  hasOfferCatalog:{'@type':'OfferCatalog',name:'Plastering and rendering services',itemListElement:services.map(s=>({'@type':'Offer',itemOffered:{'@type':'Service',name:s.name,url:`${BASE}/services/${s.slug}/`}}))}});

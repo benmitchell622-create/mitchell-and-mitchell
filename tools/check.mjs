@@ -11,6 +11,13 @@ for(const f of files){const h=fs.readFileSync(path.join(D,f),'utf8'),e=m=>bad.pu
  if(/undefined|NaN|\[object/.test(text(h)))e('broken text');
  for(const m of h.matchAll(/<img (?![^>]*alt=)/g))e('image without alt');
  const ld=JSON.parse(one(/ld\+json">([\s\S]*?)<\/script>/)), g=ld['@graph'], vis=text(h);
+ // business details, same rules as github.com/nmajor/local-business-schema-kit
+ const b=g.find(x=>x.areaServed&&x.address);
+ if(!b)e('no business details in structured data'); else{
+  for(const[k,v]of[['name',b.name],['town',b.address.addressLocality],['region',b.address.addressRegion]])if(!v?.trim())e('business '+k+' missing');
+  for(const v of[b.url,b.logo,b.image,b.sameAs].flat().map(v=>v?.url||v).filter(Boolean))if(!/^https?:\/\/./.test(v))e('business link is not a full web address: '+v);
+  for(const o of b.openingHoursSpecification||[]){if(![o.opens,o.closes].every(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t)))e('opening hours must look like 08:00');
+   if(!o.dayOfWeek?.length||![o.dayOfWeek].flat().every(d=>/^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day$/.test(d)))e('opening hours need full day names')}}
  for(const q of g.find(x=>x['@type']==='FAQPage')?.mainEntity||[])if(!vis.includes(q.name)||!vis.includes(q.acceptedAnswer.text))e('FAQ data not visible on page: '+q.name);
  for(const m of h.matchAll(/(?:href|src|srcset|data-[dm])="([^"]+)"|url\(([^)]+)\)/g)){const r=m[1]||m[2];if(/^(https?:|mailto:|tel:)/.test(r)||(m[2]&&r[0]==='#'))continue; // url(#x) is a drawing pattern, not a link
   links++;

@@ -3,7 +3,7 @@
 A fast static website: 36 pages covering 8 services, 13 areas and 8 guides.
 
 ## Before it goes live
-Fill in `site.config.json`: `url`, `phone` and `email`. Then check every figure in `src/prices.json` (they are starting figures from published UK guides, not your prices) and set `pricesApproved` to `true`. Until all four are done, the site shows a "Draft" bar and tells Google to stay away. Optional: `formEndpoint` (a form service address, so enquiries arrive without the customer's email app), `googleBusinessProfile` and `socialLinks`.
+Fill in `site.config.json`: `url`, `phone` and `email`. Then check every figure in `src/prices.json` (they are starting figures from published UK guides, not your prices) and set `pricesApproved` to `true`. Until all four are done, the site shows a "Draft" bar and tells Google to stay away. Optional: `formEndpoint` (a form service address, so enquiries arrive without the customer's email app), `googleBusinessProfile` and `socialLinks`. `town`, `postcode` and `openingHours` are read by Google and should match your Google Business Profile. Hours look like `[{"days":["Monday","Tuesday"],"opens":"08:00","closes":"17:00"}]`.
 
 ## Commands
 - `npm run build` makes the site in `dist/` (nothing to install)
