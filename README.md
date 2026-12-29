@@ -17,5 +17,6 @@ Fill in `site.config.json`: `url`, `phone` and `email`. Then check every figure 
 - `build.mjs`: page layouts, search data (JSON-LD), `sitemap.xml`, `robots.txt`, `llms.txt`
 - `tools/film/`: Blender scripts that make the scrolling house film, and `pack.py`, which shrinks the frames for the web.
 - `tools/photos.py`, `tools/before.py`: crop the stock photos and make the two "before" pictures. The numbers in them are the photo numbers on pexels.com (Pexels licence). Replace these with photos of real jobs when there are some.
+- `tools/artex.py`: makes the half-skimmed Artex ceiling. The Artex photo is CC BY-SA 3.0, so the credit in the footer has to stay while that picture is used. The plasterer photo is public domain.
 
 Font: Trowel Sans, a cut-down copy of Mona Sans made by `tools/font.py`, SIL Open Font License (`static/fonts/LICENSE.txt`).
