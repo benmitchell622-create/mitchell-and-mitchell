@@ -1,0 +1,24 @@
+{
+  "_note": "Every figure is [low, high] in pounds. m2 rates cover labour and materials. These are starting figures from published UK price guides (Dec 2026), NOT your own prices. Change them, then set pricesApproved to true in site.config.json.",
+  "perM2": {
+    "skimWall": [14, 22], "skimCeiling": [18, 28], "artexCeiling": [22, 35], "board": [30, 48],
+    "limeInside": [50, 85], "limeOutside": [65, 100],
+    "silicone": [60, 95], "monocouche": [55, 80], "sandCement": [45, 65],
+    "stripInside": [10, 18], "stripOutside": [12, 25]
+  },
+  "scaffoldPerWall": [450, 900],
+  "minimumJob": [200, 300],
+  "repair": { "small": [150, 350], "medium": [300, 700], "large": [600, 1500] },
+  "rooms": {
+    "small": { "walls": 22, "ceiling": 7 }, "medium": { "walls": 30, "ceiling": 12 }, "large": { "walls": 42, "ceiling": 22 },
+    "kitchen": { "walls": 20, "ceiling": 9 }, "hall": { "walls": 45, "ceiling": 10 }
+  },
+  "houses": {
+    "bungalow": { "front": 26, "back": 26, "side": 24, "tall": false },
+    "terrace": { "front": 28, "back": 28, "side": 0, "tall": true },
+    "semi": { "front": 32, "back": 32, "side": 42, "tall": true },
+    "detached": { "front": 45, "back": 45, "side": 48, "tall": true },
+    "extension": { "front": 12, "back": 12, "side": 12, "tall": false },
+    "garden": { "front": 14, "back": 14, "side": 0, "tall": false }
+  }
+}
